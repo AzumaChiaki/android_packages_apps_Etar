@@ -18,11 +18,9 @@
     <item
         android:id="@+id/today_icon_background"
         android:drawable="@drawable/ic_baseline_calendar_dayofmonth"
-        android:gravity="center"
-        android:bottom="4dp"/>
+        android:gravity="center"/>
     <item
         android:id="@+id/today_icon_day"
         android:drawable="@drawable/ic_baseline_calendar_dayofmonth"
-        android:gravity="center"
-        android:bottom="4dp"/>
+        android:gravity="center"/>
 </layer-list>

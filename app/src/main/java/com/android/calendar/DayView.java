@@ -77,6 +77,7 @@ import android.widget.TextView;
 import android.widget.ViewSwitcher;
 
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.graphics.ColorUtils;
 
 import com.android.calendar.CalendarController.EventType;
 import com.android.calendar.CalendarController.ViewType;
@@ -453,6 +454,7 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
     private static int mPressedColor;
     private static int mClickedColor;
     private static int mEventTextColor;
+    private static int mEventInverseTextColor;
     private static int mMoreEventsTextColor;
     private static int mStaggeredEventShadowColor;
 
@@ -466,7 +468,7 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
     private static int mFutureBgColor;
     private static int mFutureBgColorRes;
     private static int mBgColor;
-    private static int mNewEventHintColor;
+    private static int mSelectionTextColor;
     private static int mCalendarHourLabelColor;
     private static int mMoreAlldayEventsTextAlpha = MORE_EVENTS_MAX_ALPHA;
 
@@ -766,7 +768,7 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
         mCurrentTimeAnimateLine = ResourcesCompat.getDrawable(mResources, R.drawable.timeline_indicator_activated_holo_light, null);
         mExpandAlldayDrawable = ResourcesCompat.getDrawable(mResources, R.drawable.ic_expand_holo_light, null);
         mCollapseAlldayDrawable = ResourcesCompat.getDrawable(mResources, R.drawable.ic_collapse_holo_light, null);
-        mNewEventHintColor =  ResourcesCompat.getColor(mResources, R.color.new_event_hint_text_color, null);
+        mSelectionTextColor = ResourcesCompat.getColor(mResources, R.color.new_event_hint_text_color, null);
         mAcceptedOrTentativeEventBoxDrawable = ResourcesCompat.getDrawable(mResources, R.drawable.panel_month_event_holo_light, null);
 
         mEventLoader = eventLoader;
@@ -827,18 +829,24 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
         mTodayJulianDay = Time.getJulianDay(currentTime, mCurrentTime.getGmtOffset());
 
         mWeek_todayColor = DynamicThemeKt.getColor(mContext, "week_today");
+        mCurrentTimeLine.mutate().setTint(mWeek_todayColor);
+        mCurrentTimeAnimateLine.mutate().setTint(mWeek_todayColor);
         mWeek_saturdayColor = DynamicThemeKt.getColor(mContext, "week_saturday");
         mWeek_sundayColor = DynamicThemeKt.getColor(mContext, "week_sunday");
         mCalendarDateBannerTextColor = DynamicThemeKt.getColor(mContext, "calendar_date_banner_text_color");
         mFutureBgColorRes = DynamicThemeKt.getColor(mContext, "calendar_future_bg_color");
         mBgColor = DynamicThemeKt.getColor(mContext, "calendar_hour_background");
         mCalendarHourLabelColor = DynamicThemeKt.getColor(mContext, "calendar_hour_label");
+        mExpandAlldayDrawable.mutate().setTint(mCalendarHourLabelColor);
+        mCollapseAlldayDrawable.mutate().setTint(mCalendarHourLabelColor);
         mCalendarGridAreaSelected = DynamicThemeKt.getColor(mContext, "calendar_grid_area_selected");
         mCalendarGridLineInnerHorizontalColor = DynamicThemeKt.getColor(mContext, "calendar_grid_line_inner_horizontal_color");
         mCalendarGridLineInnerVerticalColor = DynamicThemeKt.getColor(mContext, "calendar_grid_line_inner_vertical_color");
         mPressedColor = DynamicThemeKt.getColor(mContext, "pressed");
         mClickedColor = DynamicThemeKt.getColor(mContext, "day_event_clicked_background_color");
         mEventTextColor = DynamicThemeKt.getColor(mContext, "calendar_event_text_color");
+        mEventInverseTextColor = ResourcesCompat.getColor(mResources,
+                R.color.calendar_event_inverse_text_color, null);
         mMoreEventsTextColor = DynamicThemeKt.getColor(mContext, "month_event_other_color");
         mStaggeredEventShadowColor = DynamicThemeKt.getColor(mContext, "staggered_event_shadow_color");
 
@@ -2493,7 +2501,7 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
 
             // Draw a "new event hint" on top of the highlight
             // For the week view, show a "+", for day view, show "+ New event"
-            p.setColor(mNewEventHintColor);
+            p.setColor(mSelectionTextColor);
             if (mNumDays > 1) {
                 p.setStrokeWidth(NEW_EVENT_WIDTH);
                 int width = r.right - r.left;
@@ -2865,20 +2873,6 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
                         MAX_EVENT_TEXT_LEN - bob.length()));
             }
 
-            switch (event.selfAttendeeStatus) {
-                case Attendees.ATTENDEE_STATUS_INVITED:
-                    paint.setColor(event.color);
-                    break;
-                case Attendees.ATTENDEE_STATUS_DECLINED:
-                    paint.setAlpha(Utils.DECLINED_EVENT_TEXT_ALPHA);
-                case Attendees.ATTENDEE_STATUS_NONE: // Your own events
-                case Attendees.ATTENDEE_STATUS_ACCEPTED:
-                case Attendees.ATTENDEE_STATUS_TENTATIVE:
-                default:
-                    paint.setColor(Utils.getAdaptiveTextColor(mContext, mEventTextColor, event.color));
-                    break;
-            }
-
             if (event.status == Events.STATUS_CANCELED) {
                 // Strike event title if its status is `canceled`
                 paint.setStrikeThruText(true);
@@ -2892,7 +2886,26 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
 
             layouts[i] = layout;
         }
-        layout.getPaint().setAlpha(Utils.getAdaptiveTextAlpha(mContext, mEventsAlpha, event.color));
+        // The layout is cached across presses, but the background changes on each press.
+        TextPaint label = layout.getPaint();
+        if (event == mClickedEvent || (event == mSelectedEvent && mClickedEvent != null
+                && (mSelectionMode == SELECTION_PRESSED || mSelectionMode == SELECTION_SELECTED))) {
+            label.setColor(mSelectionTextColor);
+        } else if (event.selfAttendeeStatus == Attendees.ATTENDEE_STATUS_INVITED) {
+            // Invitations have an outline and the underlying grid as their background.
+            label.setColor(mCalendarDateBannerTextColor);
+        } else {
+            int fill = event.selfAttendeeStatus == Attendees.ATTENDEE_STATUS_DECLINED
+                    ? Utils.getDeclinedColorFromColor(event.color)
+                    : ColorUtils.setAlphaComponent(event.color, 255);
+            int text = Utils.getAdaptiveTextColor(mContext, mEventTextColor, event.color);
+            if (ColorUtils.calculateContrast(text, fill) < 4.5) {
+                text = ColorUtils.calculateContrast(mEventTextColor, fill) >= 4.5
+                        ? mEventTextColor : mEventInverseTextColor;
+            }
+            label.setColor(text);
+        }
+        label.setAlpha(label.getAlpha() * mEventsAlpha / 255);
         return layout;
     }
 
@@ -3032,8 +3045,6 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
         if (mMoreAlldayEventsTextAlpha != 0 && mSkippedAlldayEvents != null) {
             // If the more allday text should be visible, draw it.
             alpha = p.getAlpha();
-            p.setAlpha(mEventsAlpha);
-            p.setColor(mMoreAlldayEventsTextAlpha << 24 & mMoreEventsTextColor);
             for (int i = 0; i < mSkippedAlldayEvents.length; i++) {
                 if (mSkippedAlldayEvents[i] > 0) {
                     drawMoreAlldayEvents(canvas, mSkippedAlldayEvents[i], i, p);
@@ -3073,7 +3084,10 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
         r.left = x;
         r.bottom = y + EVENT_SQUARE_WIDTH;
         r.right = x + EVENT_SQUARE_WIDTH;
-        p.setColor(mMoreEventsTextColor);
+        boolean selected = mSelectionAllday && mSelectionMode != SELECTION_HIDDEN
+                && day == mSelectionDay - mFirstJulianDay;
+        p.setColor(selected ? mSelectionTextColor : mMoreEventsTextColor);
+        p.setAlpha(mEventsAlpha * mMoreAlldayEventsTextAlpha / MORE_EVENTS_MAX_ALPHA);
         p.setStrokeWidth(EVENT_RECT_STROKE_WIDTH);
         p.setStyle(Style.STROKE);
         p.setAntiAlias(false);

@@ -4,11 +4,33 @@
 
     <!-- Base application theme. -->
     <style name="BaseTheme" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorAccent">@color/colorAccent</item>
-        <item name="colorPrimary">@color/colorAccent</item>
-        <item name="colorSecondaryContainer">@color/colorSecondaryContainer</item>
-        <item name="android:statusBarColor">?android:colorBackground</item>
-        <item name="android:navigationBarColor">?android:colorBackground</item>
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
+        <item name="android:colorBackground">@color/calendar_page</item>
+        <item name="colorSurface">@color/calendar_page</item>
+        <item name="colorSurfaceContainer">@color/calendar_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/calendar_key</item>
+        <item name="colorOnSurface">@color/calendar_text</item>
+        <item name="colorOnBackground">@color/calendar_text</item>
+        <item name="colorOnSurfaceVariant">@color/calendar_secondary_text</item>
+        <item name="android:textColorPrimary">@color/calendar_text</item>
+        <item name="android:textColorSecondary">@color/calendar_secondary_text</item>
+        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+        <item name="fontFamily">@*android:string/config_bodyFontFamily</item>
+        <item name="colorControlNormal">@color/calendar_secondary_text</item>
+        <item name="android:colorControlNormal">@color/calendar_secondary_text</item>
+        <item name="colorAccent">@color/calendar_primary</item>
+        <item name="android:colorAccent">@color/calendar_primary</item>
+        <item name="colorPrimary">@color/calendar_primary</item>
+        <item name="colorOnPrimary">@color/calendar_on_primary</item>
+        <item name="colorPrimaryContainer">@color/calendar_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/calendar_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/calendar_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/calendar_on_secondary_container</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarDividerColor">@android:color/transparent</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
     </style>
 
     <!-- Inherit base theme to allow overriding Light Theme as per API levels -->

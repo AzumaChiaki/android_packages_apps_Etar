@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
-import android.util.TypedValue
 import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
@@ -77,16 +76,9 @@ private fun AppCompatActivity.setSystemBarConfiguration(light: Boolean) {
         // Navigation bar color
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             isAppearanceLightNavigationBars = light
-            window.navigationBarColor = getStyledAttributeColor(android.R.attr.colorBackground)
+            window.navigationBarColor = Color.TRANSPARENT
         }
     }
-}
-
-private fun Context.getStyledAttributeColor(id: Int): Int {
-    val arr = obtainStyledAttributes(TypedValue().data, intArrayOf(id))
-    val styledAttr = arr.getColor(0, Color.WHITE)
-    arr.recycle()
-    return styledAttr
 }
 
 fun getDialogStyle(context: Context): Int {

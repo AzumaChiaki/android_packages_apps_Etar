@@ -43,7 +43,7 @@ import android.view.MotionEvent;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 
-import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 
 import com.android.calendar.Event;
 import com.android.calendar.LunarUtils;
@@ -476,7 +476,8 @@ public class MonthWeekEventsView extends SimpleWeekView {
         r.left = computeDayLeftPosition(mTodayIndex) + (mTodayHighlightWidth / 2);
         r.right = computeDayLeftPosition(mTodayIndex + 1)
                 - (int) Math.ceil(mTodayHighlightWidth / 2.0f);
-        p.setColor(mTodayAnimateColor | (mAnimateTodayAlpha << 24));
+        p.setColor(mTodayAnimateColor);
+        p.setAlpha(mAnimateTodayAlpha);
         canvas.drawRect(r, p);
         p.setStyle(Style.FILL);
     }
@@ -561,14 +562,7 @@ public class MonthWeekEventsView extends SimpleWeekView {
             canvas.drawRect(r, p);
         }
         if (mHasToday) {
-            int selectedColor = ContextCompat.getColor(mContext, DynamicThemeKt.getColorId(DynamicThemeKt.getPrimaryColor(mContext)));
-
-            if (Utils.getSharedPreference(mContext, "pref_theme", "light").equals("light")) {
-                p.setColor(selectedColor);
-                p.setAlpha(72);
-            } else {
-                p.setColor(mMonthBGTodayColor);
-            }
+            p.setColor(mMonthBGTodayColor);
             r.left = computeDayLeftPosition(mTodayIndex);
             r.right = computeDayLeftPosition(mTodayIndex + 1);
             canvas.drawRect(r, p);
@@ -1591,14 +1585,21 @@ public class MonthWeekEventsView extends SimpleWeekView {
                 // Text color needs to contrast with solid background.
                 // Make a copy of mSolidBackgroundEventPaint to apply the adaptive text color
                 TextPaint mEventTextPaint = new TextPaint(mSolidBackgroundEventPaint);
-                mEventTextPaint.setColor(Utils.getAdaptiveTextColor(mContext, mEventTextPaint.getColor(), mEvent.color));
+                int fill = ColorUtils.setAlphaComponent(getRectangleColor(), 255);
+                int text = Utils.getAdaptiveTextColor(mContext, mEventTextColor, mEvent.color);
+                if (ColorUtils.calculateContrast(text, fill) < 4.5) {
+                    text = ColorUtils.calculateContrast(mEventTextColor, fill) >= 4.5
+                            ? mEventTextColor
+                            : mContext.getColor(R.color.calendar_event_inverse_text_color);
+                }
+                mEventTextPaint.setColor(text);
                 paint = mEventTextPaint;
             } else if (isDeclined()) {
                 // Use "declined event" color.
                 paint = mDeclinedEventPaint;
             } else if (mEvent.drawAsAllday()) {
-                // Text inside frame is same color as frame.
-                mFramedEventPaint.setColor(getRectangleColor());
+                // An invitation has a coloured outline but the grid shows through it.
+                mFramedEventPaint.setColor(mMonthEventColor);
                 paint = mFramedEventPaint;
             } else {
                 // Use generic event text color.

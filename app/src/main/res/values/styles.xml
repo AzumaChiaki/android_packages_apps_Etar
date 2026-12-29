@@ -43,6 +43,60 @@
     <style name="actionbar_cursor" parent="Widget.AppCompat.AutoCompleteTextView">
         <item name="android:textCursorDrawable">@drawable/actionbar_cursor</item>
     </style>
+
+    <style name="CalendarAppBar">
+        <item name="android:background">?android:attr/colorBackground</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="elevation">0dp</item>
+        <item name="liftOnScroll">false</item>
+    </style>
+
+    <style name="CalendarToolbar" parent="Widget.AppCompat.Toolbar">
+        <item name="android:theme">@style/CalendarToolbarOverlay</item>
+        <item name="android:background">?android:attr/colorBackground</item>
+        <item name="android:minHeight">?attr/actionBarSize</item>
+        <!-- Left and right: without supportsRtl the start and end of a parent's left and right are ignored. -->
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="titleTextAppearance">@style/CalendarToolbarTitle</item>
+        <item name="titleTextColor">@color/calendar_text</item>
+        <item name="subtitleTextColor">@color/calendar_secondary_text</item>
+    </style>
+
+    <style name="CalendarToolbarTitle" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@*android:string/config_headlineFontFamilyMedium</item>
+        <item name="fontFamily">@*android:string/config_headlineFontFamilyMedium</item>
+        <item name="android:textSize">28sp</item>
+    </style>
+
+    <style name="CalendarToolbarOverlay">
+        <item name="toolbarNavigationButtonStyle">@style/CalendarNavigationButton</item>
+        <item name="actionButtonStyle">@style/CalendarActionButton</item>
+        <item name="actionOverflowButtonStyle">@style/CalendarOverflowButton</item>
+        <item name="actionBarItemBackground">@drawable/calendar_header_button</item>
+    </style>
+
+    <style name="CalendarNavigationButton" parent="Widget.AppCompat.Toolbar.Button.Navigation">
+        <item name="android:background">@drawable/calendar_header_button</item>
+        <item name="android:minWidth">48dp</item>
+    </style>
+
+    <style name="CalendarActionButton" parent="Widget.AppCompat.ActionButton">
+        <item name="android:background">@drawable/calendar_header_button</item>
+        <item name="android:minWidth">48dp</item>
+    </style>
+
+    <style name="CalendarOverflowButton" parent="Widget.AppCompat.ActionButton.Overflow">
+        <item name="android:background">@drawable/calendar_header_button</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+    </style>
+
+    <style name="CalendarFabShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
     <!-- END Application theme -->
 
     <style name="MinusButton">

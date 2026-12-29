@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <color name="calendar_page">@android:color/system_surface_container_dark</color>
+    <color name="calendar_surface">@android:color/system_surface_bright_dark</color>
+    <color name="calendar_key">@android:color/system_surface_container_highest_dark</color>
+    <color name="calendar_text">@android:color/system_on_surface_dark</color>
+    <color name="calendar_secondary_text">@android:color/system_on_surface_variant_dark</color>
+    <color name="calendar_primary">@android:color/system_primary_dark</color>
+    <color name="calendar_on_primary">@android:color/system_on_primary_dark</color>
+    <color name="calendar_primary_container">@android:color/system_primary_container_dark</color>
+    <color name="calendar_on_primary_container">@android:color/system_on_primary_container_dark</color>
+    <color name="calendar_secondary_container">@android:color/system_secondary_container_dark</color>
+    <color name="calendar_on_secondary_container">@android:color/system_on_secondary_container_dark</color>
+    <color name="calendar_grid_line">@android:color/system_outline_variant_dark</color>
+
     <color name="colorSecondaryContainer">#388d7f</color>
 
 </resources>
